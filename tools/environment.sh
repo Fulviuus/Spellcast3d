@@ -1,4 +1,4 @@
-# Spellcast3D's environment on Linux. Sourced by the other scripts in this folder (bash), it sets for them:
+# Spellcast3D's environment on Linux and Apple Silicon. Sourced by the other scripts in this folder (bash), it sets for them:
 #   ROOT  the Spellcast3D folder, absolute
 #   PY    the base Python 3.11 that creates the venvs: tools/python/bin/python3
 #   PATH  with tools/python/bin first, plus a clean Python and pip setup
@@ -11,6 +11,17 @@
 PYTHON_RELEASE="20261124"
 PYTHON_FILE="cpython-3.11.18+${PYTHON_RELEASE}-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 PYTHON_SHA256="d873f435e58d396a18858d4f52a335f1abe8cea385cb9d411ec511f958249d54"
+case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64)
+        PYTHON_FILE="cpython-3.11.18+${PYTHON_RELEASE}-aarch64-apple-darwin-install_only_stripped.tar.gz"
+        PYTHON_SHA256="e9840948169972436f80241773458cdb95923a639f652c01bdc3f1066e45f113"
+        if [ -z "${DEVELOPER_DIR:-}" ] && [ -d /Applications/Xcode.app/Contents/Developer ]; then
+            export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+        fi
+        ;;
+    Linux-x86_64) ;;
+    *) echo "Spellcast3D requires Apple Silicon on macOS or x86_64 on Linux."; return 1 ;;
+esac
 PYTHON_URL="https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_RELEASE}/${PYTHON_FILE//+/%2B}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,12 +34,6 @@ for name in $(compgen -v CONDA_); do unset "$name"; done
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
 export GIT_TERMINAL_PROMPT=0
 
-if [ "$(uname -s)" != "Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
-    echo
-    echo "ERROR: These scripts are for Linux on a 64-bit Intel / AMD processor (x86_64);"
-    echo "this is $(uname -s) on $(uname -m). On Windows use the .bat files."
-    return 1
-fi
 if ! command -v git > /dev/null; then
     echo
     echo "ERROR: git is not installed. Spellcast3D downloads its tools with it."
@@ -36,13 +41,21 @@ if ! command -v git > /dev/null; then
     return 1
 fi
 
+_spellcast_checksum() {
+    if [ "$(uname -s)" = Darwin ]; then
+        shasum -a 256 -c --status
+    else
+        sha256sum --check --status
+    fi
+}
+
 _spellcast_fetch_python() {
     local tmp="$ROOT/code/tmp" archive="$ROOT/code/tmp/$PYTHON_FILE"
     mkdir -p "$tmp" "$ROOT/tools" || return 1
     # A download that is whole already (its unpacking failed: a full disk, Ctrl+C) is not asked for again - a
     # server answers the resume of a complete file with an error. One that fails is thrown away, so that the next
     # start begins anew instead of resuming a file that cannot be resumed.
-    if ! echo "$PYTHON_SHA256  $archive.part" | sha256sum --check --status 2> /dev/null; then
+    if ! echo "$PYTHON_SHA256  $archive.part" | _spellcast_checksum 2> /dev/null; then
         echo "Downloading Spellcast3D's own Python (31 MB) ..."
         if command -v curl > /dev/null; then
             curl --fail --location --retry 3 --continue-at - --output "$archive.part" "$PYTHON_URL" ||
@@ -55,7 +68,7 @@ _spellcast_fetch_python() {
             return 1
         fi
     fi
-    if ! echo "$PYTHON_SHA256  $archive.part" | sha256sum --check --status; then
+    if ! echo "$PYTHON_SHA256  $archive.part" | _spellcast_checksum; then
         rm -f "$archive.part"
         echo "ERROR: the downloaded Python is not the expected file (its SHA-256 differs). Start again to retry."
         return 1

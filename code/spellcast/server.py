@@ -173,6 +173,8 @@ class Hub:
     _gpu_time: float = -GPU_CACHE_SECONDS
 
     async def gpu_info(self) -> dict[str, Any] | None:
+        if paths.MACOS:
+            return {"backend": "mps", "name": "Apple Silicon (Metal)"}
         async with self.gpu_lock:
             if time.monotonic() - self._gpu_time >= GPU_CACHE_SECONDS:
                 try:
@@ -736,6 +738,8 @@ def create_app(adapters: dict[str, ToolAdapter] | None = None, *,
     def multiview_status() -> dict[str, Any]:
         """{"available", "downloading", "done_bytes", "total_bytes", "error"} of Pixal3D's multi-view models."""
         assert hub.multiview_download is not None
+        if paths.MACOS:
+            return {"supported": False, "available": False, "downloading": False}
         return hub.multiview_download.snapshot()
 
     def qwen_full_status() -> dict[str, Any]:
@@ -813,6 +817,8 @@ def create_app(adapters: dict[str, ToolAdapter] | None = None, *,
     async def multiview_download_start() -> dict[str, Any]:
         """Start the optional one-time download of Pixal3D's multi-view models (22 GB) in the background.
         Nothing happens while it runs or once they are there -> /api/status "multiview"."""
+        if paths.MACOS:
+            raise HTTPException(409, "Pixal3D on Apple Silicon uses a single view.")
         hub.procman.check_available(paths.PIXAL3D)     # 409 when Pixal3D cannot run here, or is not installed
         assert hub.multiview_download is not None
         hub.multiview_download.start()

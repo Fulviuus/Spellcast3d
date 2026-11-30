@@ -111,7 +111,7 @@ def explorer_allowed() -> bool:
 def desktop_here() -> bool:
     """Whether windows can be opened: always on Windows; elsewhere only in a desktop session (a server reached
     over SSH has none)."""
-    return os.name == "nt" or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+    return os.name == "nt" or (paths.MACOS and not os.environ.get("SSH_CONNECTION")) or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 
 def _file_manager(target: Path, select: bool) -> list[str] | None:
@@ -120,6 +120,8 @@ def _file_manager(target: Path, select: bool) -> list[str] | None:
     the folder alone (xdg-open). None: no desktop, or neither program."""
     if not desktop_here():
         return None
+    if paths.MACOS:
+        return ["/usr/bin/open", *(["-R"] if select else []), str(target)]
     send = shutil.which("dbus-send")
     if select and send:
         return [send, "--session", "--dest=org.freedesktop.FileManager1", "--type=method_call",

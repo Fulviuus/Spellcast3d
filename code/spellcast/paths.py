@@ -47,9 +47,12 @@ from __future__ import annotations
 
 import contextlib
 import os
+import sys
 import threading
 import time
 from pathlib import Path
+
+MACOS = sys.platform == "darwin"
 
 ROOT: Path = Path(__file__).resolve().parents[2]
 CODE: Path = ROOT / "code"
@@ -113,6 +116,8 @@ HI3D_CODE_ENV = "SPELLCAST_HI3D_CODE"
 def hi3d_code_here() -> bool:
     """Whether Hi3D's code is on this PC: code/hi3d, or the checkout SPELLCAST_HI3D_CODE names (as Pixal3D's launcher
     reads it). Without it no prop can be made with Hi3D, whatever is in models/hi3d."""
+    if MACOS:
+        return False
     override = os.environ.get(HI3D_CODE_ENV, "").strip().strip('"')
     return ((Path(override) if override else HI3D_DIR) / "sparc3d" / "__init__.py").is_file()
 

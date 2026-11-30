@@ -78,9 +78,13 @@ def run(todo: list[Component], gpu_info: gpu.GpuInfo | None, *, network: bool,
     _check_folder(r, todo)
     if os.name == "nt":
         _check_vc_runtime(r)
+    elif paths.MACOS:
+        if platform.machine() != "arm64":
+            r.fatal.append("Spellcast3D on macOS requires native Apple Silicon Python.")
     else:
         _check_system(r, todo)
-    _check_gpu(r, todo, gpu_info)
+    if not paths.MACOS:
+        _check_gpu(r, todo, gpu_info)
     _check_disk(r, todo, reinstall)
     if network and todo:
         _check_internet(r, todo)

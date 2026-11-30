@@ -525,12 +525,15 @@ class Imesh(Component):
                 f"code\\whl\\{XATLAS_WHEEL.name} is missing, so this copy of Spellcast3D is incomplete. Please "
                 "download Spellcast3D again. (Developers: code\\release\\wheels\\xatlas\\build_xatlas_win.py)")
 
+    def wheel_packages(self) -> list[str]:
+        return [str(XATLAS_WHEEL), str(self.wheel())]
+
     def install(self, ctx: Ctx) -> None:
         ctx.step("Installing its packages", until=0.9)
         ctx.pip(self.id, "-r", str(requirements_here(ctx, IMESH_REQUIREMENTS)), fail=_download_failed(self.title))
         # Our wheels last (xatlas: Spellcast3D's build, see XATLAS_WHEEL; the Instant Meshes package). A rebuilt
         # wheel keeps its version number, so pip must be told to replace it.
-        ctx.pip(self.id, "--force-reinstall", "--no-deps", str(XATLAS_WHEEL), str(self.wheel()),
+        ctx.pip(self.id, "--force-reinstall", "--no-deps", *self.wheel_packages(),
                 fail=_download_failed(self.title))
         ctx.step("Checking the installation", until=1.0)
         self._verify(ctx, "import instant_meshes_brush, instant_meshes_brush.server as server\n"
@@ -539,6 +542,25 @@ class Imesh(Component):
                           "from embreex import rtcore_scene, mesh_construction  # the Projection stage's rays\n"
                           "server.build_app()\n"
                           "print('Instant Meshes OK:', instant_meshes_brush.__version__)")
+
+
+class MacImesh(Imesh):
+    def wheel(self) -> Path | None:
+        return next((paths.WHL / "macos").glob("instant_meshes_brush-*-cp311-cp311-macosx_*_arm64.whl"), None)
+
+    def inputs(self) -> dict[str, str]:
+        wheel = self.wheel()
+        return {"wheel": state.file_sha256(wheel) if wheel else state.source_version(paths.IMESH_DIR, ("pyproject.toml",)),
+                "requirements": state.file_sha256(IMESH_REQUIREMENTS), "xatlas": "0.0.11"}
+
+    def prepare(self, ctx: Ctx) -> None:
+        if self.wheel() is None:
+            Component.prepare(self, ctx)
+            ctx.run(["git", "submodule", "update", "--init", "--depth", "1", "--", "ext/dset", "ext/pss", "ext/pcg32"],
+                    cwd=paths.IMESH_DIR, env=ctx.env(None), fail="Could not fetch Instant Meshes build dependencies.")
+
+    def wheel_packages(self) -> list[str]:
+        return ["xatlas==0.0.11", str(self.wheel() or paths.IMESH_DIR)]
 
 
 class Forge(Component):
@@ -1486,6 +1508,43 @@ def _pixal3d_hf_files() -> tuple[str, ...]:
 PROBE_URLS = {"huggingface.co": "https://huggingface.co/", "github.com": "https://github.com/"}
 
 
+class MacPixal3D(Pixal3D):
+    title = "Pixal3D (Metal)"
+    about = "Creates textured meshes from an image on Apple Silicon. Downloads about 27 GB of models."
+    size_gb = 40.0
+    needs_torch = False  # The Metal build takes torch from PyPI.
+    models_gb = PIXAL3D_MODELS_BYTES / 1e9
+
+    def supported(self, gpu_info: gpu.GpuInfo | None) -> tuple[bool, str]:
+        return True, ""
+
+    def inputs(self) -> dict[str, str]:
+        folder = Path(__file__).parent
+        return {name: state.file_sha256(folder / name) for name in ("pixal3d-macos.sh", "constraints-pixal3d.txt")} | {
+            "models": state.file_sha256(paths.PIXAL3D_DIR / "install.py")}
+
+    def prepare(self, ctx: Ctx) -> None:
+        Component.prepare(self, ctx)
+        self._link_models(ctx)
+
+    def repair_work(self) -> str | None:
+        return models.pixal3d_link_work() or Component.repair_work(self)
+
+    def repair(self, ctx: Ctx) -> None:
+        self._link_models(ctx)
+        if ctx.dry_run or self.missing_files():
+            self._link_user_hf_cache(ctx)
+            self._download_models(ctx, "--models-only", until=1.0)
+
+    def install(self, ctx: Ctx) -> None:
+        ctx.step("Building Pixal3D for Metal", until=0.25)
+        script = Path(__file__).with_name("pixal3d-macos.sh")
+        ctx.run(["bash", str(script), self._python()],
+                cwd=paths.venv_dir(self.id), env=ctx.env(self.id),
+                fail="Could not install Pixal3D for Metal. See code/logs/install.log.")
+        self.repair(ctx)
+
+
 class _PinnedModels(Component):
     """A component whose AI models the installer fetches itself (models.py): a pinned manifest of files in its models
     folder. Copies on this PC are hard-linked (model_sources), the rest downloaded (resumed, SHA-256 checked), and a
@@ -2127,7 +2186,10 @@ class Qwen(_PinnedModels):
 
 
 # Install order. Of the image generators (paths.STAGE_TOOLS["images"]) install/main.py keeps only the configured one.
-COMPONENTS: tuple[Component, ...] = (Hub(), Imesh(), Qwen(), Forge(), Pixal3D(), Lato2(), Triflow())
+COMPONENTS: tuple[Component, ...] = (
+    Hub(), MacImesh() if paths.MACOS else Imesh(), Qwen(), Forge(),
+    MacPixal3D() if paths.MACOS else Pixal3D(), Lato2(), Triflow(),
+)
 
 
 # ---- the developers' profilers (spellcast3d-config.ini [profiling], spellcast/profiling/) ---------------------------

@@ -8,6 +8,7 @@ from .forge import ForgeAdapter
 from .imesh import ImeshAdapter
 from .lato2 import Lato2Adapter
 from .pixal3d import Pixal3DAdapter
+from .pixal3d_macos import MetalPixal3DAdapter
 from .qwen import QwenAdapter
 from .triflow import TriflowAdapter
 
@@ -22,7 +23,7 @@ def build_adapters(image_backend: str | None = None) -> dict[str, ToolAdapter]:
     generator at all. None registers both (tests, prepare_release)."""
     return {
         **{tool: adapter() for tool, adapter in IMAGE_ADAPTERS.items() if image_backend in (None, tool)},
-        paths.PIXAL3D: Pixal3DAdapter(),
+        paths.PIXAL3D: MetalPixal3DAdapter() if paths.MACOS else Pixal3DAdapter(),
         paths.IMESH: ImeshAdapter(),
         paths.LATO2: Lato2Adapter(),
         paths.TRIFLOW: TriflowAdapter(),

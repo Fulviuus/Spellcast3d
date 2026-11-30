@@ -675,6 +675,7 @@ export function createSlicer(propId, { toolbar = null, onSave = null } = {}) {
     const counting = effectiveViews(getProp(propId)?.images);
     hint.hidden = !on || !needsFront(counting);
     const mv = store.status?.multiview;
+    if (mv?.supported === false) mvHint.replaceChildren('Pixal3D on Apple Silicon uses the front view.');
     mvHint.hidden = !on || needsFront(counting) || counting.length < 2 || !mv || !!mv.available;
     for (const [i, b] of viewBtns.entries()) {
       const v = SHEET_ORDER[i];

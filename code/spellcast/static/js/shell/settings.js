@@ -225,7 +225,7 @@ function diagnostics() {
       vramText.textContent = `${(gpu.vram_used_mb / 1024).toFixed(1)} of ${(gpu.vram_total_mb / 1024).toFixed(0)} GB in use by all programs · ${gpu.name}`;
     } else {
       vramFill.style.width = '0';
-      vramText.textContent = store.status ? 'No NVIDIA graphics card was found.' : '';
+      vramText.textContent = gpu?.name || (store.status ? 'No NVIDIA graphics card was found.' : '');
     }
     for (const tool of TOOLS) {
       const st = toolStatus(tool);

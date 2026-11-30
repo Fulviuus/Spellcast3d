@@ -3,7 +3,7 @@
 **[Windows Installer (Zip)](https://github.com/IgorAherne/spellcast3d/releases/latest)** &nbsp;|&nbsp; **[Linux Installer (Zip)](https://github.com/IgorAherne/spellcast3d/releases/latest)**
 
 A free, open-source app specifically designed to <b>efficiently</b> make many game-ready 3D assets.</br>
-Runs **on your own PC**, in a browser. You need 8GB vram NVIDIA gpu and 16GB ram.
+Runs **on your own PC**, in a browser. On Windows and Linux you need an NVIDIA GPU with 8 GB of VRAM and 16 GB of RAM. Apple Silicon supports the [image-to-3D workflow](#macos-on-apple-silicon).
 
 <div align="center">
   <a href="https://www.youtube.com/watch?v=PVsLIxGTDQM">
@@ -33,6 +33,8 @@ So - the more 3D assets you create at once, the more time you save.
 | Projection | bakes the detailed textures onto the clean mesh</br>Export GLB, FBX, OBJ + PBR maps | Spellcast3D's own baker |
 
 ## Requirements
+
+For Apple Silicon, see [macOS](#macos-on-apple-silicon). For Windows and Linux:
 
 - Windows 10 or 11, 64-bit, or Linux (see [Linux](#linux) below)
 - NVIDIA graphics card with 8 GB of video memory or more, GTX 10xx series or newer</br>(RTX 30xx and newer are
@@ -66,6 +68,24 @@ Debian 12, Fedora 36, or later), NVIDIA's own driver 570 or newer, `git`, `curl`
 
 The first start downloads Spellcast3D's own Python into the folder and then goes on as on Windows.</br>
 Nothing else is installed into your system. Update with `tools/update.sh`.
+
+### macOS on Apple Silicon
+
+Import a picture in **Images**, generate the textured mesh with **Pixal3D**, select **Instant Meshes** in
+**Retopo**, then bake and export from **Projection**. Inference runs locally using the
+[Pixal3D Metal port](https://github.com/P0u4a/Pixal3D-mac). Each mesh uses one view. For a marked
+multi-view sheet, select a front view. Qwen image generation, Omni-Texture, Hi3D, LATO.2 and TriFlow
+require the NVIDIA build.
+
+1. Install Xcode 26 or newer with its Metal Toolchain. In Terminal, verify that
+   `xcrun metal --version` prints a version. Xcode offers the Metal Toolchain under Settings → Components.
+2. Unzip `spellcast3d-<version>-macos-arm64.zip` into a writable folder. To build the zip from a
+   checkout, see [the developer instructions](DEVELOPERS.md#macos).
+3. Open Terminal in the extracted `spellcast3d` folder and run `./run-browser/run-spellcast3d.sh`.
+   The first launch downloads Python, builds the Metal extensions and downloads about 27 GB of models.
+   Allow 45 GB of free disk space for installation and extra space for your projects.
+
+Start with **Standard (1024)** quality. The Metal port was developed on a 128 GB M5 Max.
 
 ## Image generators
 

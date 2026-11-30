@@ -121,6 +121,7 @@ class Pixal3DAdapter(ToolAdapter):
     display_name = "Pixal3D"
     role = "3D generator"
     stage = "mesh"
+    front_only_warning = FRONT_ONLY
     batch_stages = ("mesh",)
     uses_gpu = True
     gpu_at_start = False    # the launcher only imports its libraries; the card is touched when a job begins
@@ -236,7 +237,7 @@ class Pixal3DAdapter(ToolAdapter):
             if views[0]["view"] != "front":
                 raise StageError(NO_FRONT)
             if not several_ok:
-                views, warning = views[:1], FRONT_ONLY
+                views, warning = views[:1], self.front_only_warning
         sent = [{"image_path": str(_picture(prop_dir, v["src"], f"The picture of the {VIEW_NAMES[v['view']]} view "
                                                                 f"({v['src']}) is missing from the project folder. "
                                                                 f"Mark that view again in Images.")),
@@ -581,7 +582,7 @@ def _count(value: Any, default: int) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else default
 
 
-def _tidy_deleted(item: BatchItem, request: _Request) -> None:
+def _tidy_deleted(item: BatchItem | StageContext, request: _Request) -> None:
     """What is left of a prop deleted while Pixal3D made it: its half-written model, which went to deleted/ with
     its folder, and an orphan folder in its old place (only a mesh folder - the views or a model written after the
     folder had moved, by a Pixal3D of before it checked for that). A prop folder with anything else in it is a

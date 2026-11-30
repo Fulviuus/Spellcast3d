@@ -153,7 +153,7 @@ class ImeshAdapter(ToolAdapter):
         return LaunchSpec(
             argv=[str(paths.venv_python(paths.IMESH)), str(paths.LAUNCHERS / "imesh_server.py"),
                   "--port", str(port), "--threads", str(threads), "--projects-root", str(paths.PROJECTS)],
-            cwd=paths.IMESH_DIR,
+            cwd=paths.LAUNCHERS if paths.MACOS else paths.IMESH_DIR,
             env=paths.clean_env(paths.IMESH),
             ready_timeout=90,
         )

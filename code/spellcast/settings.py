@@ -166,6 +166,8 @@ class SettingsStore:
         self.config: config.Config | None = config.load() if watch_config else None
         self._lock = threading.Lock()
         self._defaults: dict[str, Any] = json.loads(defaults_file.read_text(encoding="utf-8"))
+        if paths.MACOS and defaults_file == paths.DEFAULTS_FILE:
+            self._defaults["retopo"]["default_method"] = paths.IMESH
         self._merged: dict[str, Any] = {}
         self._warnings: list[str] = []
         self._user_mtime: float | None = -1.0

@@ -518,6 +518,11 @@ function buildProp(prop) {
     smallNote.hidden = !small;
     smallNote.lastChild.textContent = small;
     if (mvNote.hidden) return;
+    if (mv.supported === false) {
+      mvText.textContent = 'Pixal3D on Apple Silicon uses the front view.';
+      mvBar.hidden = mvBtn.hidden = true;
+      return;
+    }
     const f = mv.total_bytes ? Math.min(1, (mv.done_bytes || 0) / mv.total_bytes) : null;
     mvText.textContent = mv.downloading
       ? `Downloading multi-view models…${f == null ? '' : ` ${Math.round(f * 100)}%`}`

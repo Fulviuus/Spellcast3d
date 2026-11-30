@@ -49,6 +49,17 @@ Qwen-Image 2.1 is not a submodule: it runs on this project's own build of
 as a pinned zip (`code/spellcast/install/sdcpp.py`) and called in-process by
 `code/spellcast/launchers/qwen_server.py`.
 
+## macOS
+
+On an Apple Silicon Mac with Xcode and its Metal Toolchain installed, run
+`./code/release/build_macos.sh` from a Git checkout. It packages the current commit and compiles
+Instant Meshes from the pinned submodule. The resulting zip is in `release/`. Extract it and run
+`./run-browser/run-spellcast3d.sh` to exercise the same first-run installation as an artist.
+
+The Metal worker uses the inference API at the Pixal3D-mac revision in
+`code/spellcast/install/pixal3d-macos.sh`. It shares the existing model installer, project format,
+retopology worker and baker. The model weights and their licenses download during setup.
+
 ## Linux
 
 Artists on Linux unpack `spellcast3d-<version>-linux.zip` (see [README.md](README.md)); a plain git clone

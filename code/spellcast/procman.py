@@ -589,7 +589,7 @@ class ProcessManager:
             # how long the start has taken so far: the page's "Loading…" lines count on from it, wherever they show
             "starting_seconds": starting_seconds,
             "port": tp.port if tp.alive() else None,
-            "ui_url": f"http://127.0.0.1:{tp.port}{tp.adapter.ui_path}" if running else None,
+            "ui_url": f"http://127.0.0.1:{tp.port}{tp.adapter.ui_path}" if running and tp.adapter.ui_path else None,
             "display_name": tp.name, "stage": tp.adapter.stage, "uses_gpu": tp.adapter.uses_gpu,
             # whether a start puts the tool on the graphics card, and whether it is on it now (ToolProcess.holds_gpu)
             "gpu_at_start": tp.adapter.uses_gpu and tp.adapter.gpu_at_start, "holds_gpu": tp.holds_gpu(),

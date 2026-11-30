@@ -1844,7 +1844,8 @@ function buildBench(prop) {
     toast([`${said}.`,
       guessed ? 'Taken in name order where the file names don’t say the side: click a view’s label on the picture to change it.' : '',
       hadViews ? 'Ctrl+Z brings back the views it had before.' : '',
-      frontOnly ? 'Until the multi-view models are downloaded (the 3D stage offers them), the Front view alone is made into 3D.' : '',
+      frontOnly && mv.supported === false ? 'Pixal3D on Apple Silicon uses the Front view.'
+        : frontOnly ? 'Until the multi-view models are downloaded (the 3D stage offers them), the Front view alone is made into 3D.' : '',
     ].filter(Boolean).join(' '), 'info', 9000);
   }
 
