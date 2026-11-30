@@ -53,8 +53,11 @@ as a pinned zip (`code/spellcast/install/sdcpp.py`) and called in-process by
 
 On an Apple Silicon Mac with Xcode and its Metal Toolchain installed, run
 `./code/release/build_macos.sh` from a Git checkout. It packages the current commit and compiles
-Instant Meshes from the pinned submodule. The resulting zip is in `release/`. Extract it and run
-`./run-browser/run-spellcast3d.sh` to exercise the same first-run installation as an artist.
+Instant Meshes from the pinned submodule. The build writes `release/Spellcast3D.app`, its distributable
+zip, and the terminal runtime zip. Double-click the app to test first-run setup in a native WebKit window.
+The local build is ad-hoc signed. To reuse an installed checkout, run
+`defaults write io.github.spellcast3d.desktop existingInstallation -string "$PWD"` from its root
+before opening the app. Remove this preference to return to the managed installation.
 
 The Metal worker uses the inference API at the Pixal3D-mac revision in
 `code/spellcast/install/pixal3d-macos.sh`. It shares the existing model installer, project format,

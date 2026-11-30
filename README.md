@@ -79,11 +79,14 @@ require the NVIDIA build.
 
 1. Install Xcode 26 or newer with its Metal Toolchain. In Terminal, verify that
    `xcrun metal --version` prints a version. Xcode offers the Metal Toolchain under Settings → Components.
-2. Unzip `spellcast3d-<version>-macos-arm64.zip` into a writable folder. To build the zip from a
-   checkout, see [the developer instructions](DEVELOPERS.md#macos).
-3. Open Terminal in the extracted `spellcast3d` folder and run `./run-browser/run-spellcast3d.sh`.
-   The first launch downloads Python, builds the Metal extensions and downloads about 27 GB of models.
-   Allow 45 GB of free disk space for installation and extra space for your projects.
+2. Unzip `Spellcast3D-<version>-macos-arm64-app.zip`, move **Spellcast3D.app** into Applications and
+   double-click it. The workspace opens in its own window.
+3. On a new installation, the app downloads Python, builds the Metal extensions and downloads about
+   27 GB of models. Allow 45 GB of free disk space and extra space for projects. Quit with **⌘Q**.
+
+The desktop app stores its installation and projects in `~/Library/Application Support/Spellcast3D/Installation`.
+The terminal launcher remains available in `spellcast3d-<version>-macos-arm64.zip`.
+See [the developer instructions](DEVELOPERS.md#macos) to build either package.
 
 Start with **Standard (1024)** quality. The Metal port was developed on a 128 GB M5 Max.
 
